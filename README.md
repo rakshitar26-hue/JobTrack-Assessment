@@ -1,20 +1,32 @@
 # JobTrack – Job Application Tracker
 
-A small MERN application for job seekers to keep their applications organized. A registered user can log in, add a job application, edit its status, view their job list, delete a record and see a dashboard summary.
+JobTrack is a MERN web application that helps job seekers organize their applications and track progress from application to assessment, interview, selection or rejection. Each registered user can manage their own job records and see a summary on a dashboard.
 
 ## Features
 
-- Registration and login with BCrypt password hashing and JWT.
-- Job CRUD: company, job role, status.
-- Five statuses: Applied, Assessment, Interview, Selected and Rejected.
-- Dashboard with total and status counts.
-- Validate inputs, handle common errors and restrict each user's access to their own jobs.
+- User registration and login with bcrypt password hashing and JWT authentication.
+- Create, view, update and delete job applications.
+- Track company name, job role and application status.
+- Dashboard showing totals and counts for Applied, Assessment, Interview, Selected and Rejected.
+- Input validation, error handling and user-specific access to job records.
+- Responsive interface built with React and CSS.
 
 ## Technologies
 
-MongoDB, Express, React, Node.js, Mongoose, JWT, bcryptjs, Vite. ES modules (import/export) throughout.
+- Frontend: React, Vite, JavaScript, CSS
+- Backend: Node.js, Express.js, REST APIs
+- Database: MongoDB Atlas, Mongoose
+- Authentication: JWT, bcryptjs
+- Tools: VS Code, CodeZero, Postman, Git and GitHub
 
-## Structure
+## Application architecture
+
+```
+React UI → Express API → JWT middleware → Mongoose → MongoDB
+        ← JSON response ←
+```
+
+Registration and login are public endpoints. Job routes require a valid JWT. The backend uses the authenticated user's ID to scope job records.
 
 ```
 backend/
@@ -24,26 +36,30 @@ backend/
   routes/authRoutes.js
   routes/jobRoutes.js
   routes/server.js
-  package.json
   .env.example
+  package.json
 frontend/
   src/App.jsx
   src/api.js
-  src/components/AuthForm.jsx
-  src/components/ApplicationForm.jsx
-  src/components/Dashboard.jsx
-  src/main.jsx
+  src/components/
   src/styles.css
   package.json
+screenshots/
+README.md
 ```
 
-React → Express route → JWT check (protected routes) → Mongoose → MongoDB → JSON response → React.
+## Setup and run
 
-## Setup and run (Windows PowerShell)
+Prerequisites: Node.js 20.19 or later, npm, Git and access to a local MongoDB instance or MongoDB Atlas.
 
-Install Node.js, npm, Git, VS Code and MongoDB (local or MongoDB Atlas).
+Clone the public repository and open the project directory:
 
-Backend: open a terminal at the project root.
+```powershell
+git clone https://github.com/rakshitar26-hue/JobTrack-Assessment.git
+cd JobTrack-Assessment
+```
+
+### Backend
 
 ```powershell
 cd backend
@@ -52,15 +68,17 @@ Copy-Item .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Put the generated random value in JWT_SECRET in backend/.env. Set MONGO_URI to your own database connection string. Use a separate database for this project. Never share or commit your .env or actual passwords.
+Create `.env` from the example only if it does not already exist. Set `JWT_SECRET` to the generated value. Configure `MONGO_URI` for your own database (local or Atlas). Keep the port at 5000 and the frontend origin at `http://localhost:5173`. Never share or commit the real `.env` file.
 
 ```powershell
 npm start
 ```
 
-Check http://localhost:5000/api/health. Keep this terminal running.
+The backend runs at http://localhost:5000. Keep it running.
 
-Frontend: open a second terminal at project root.
+### Frontend
+
+Open another terminal at the project root.
 
 ```powershell
 cd frontend
@@ -68,56 +86,76 @@ npm install
 npm run dev -- --port 5173 --strictPort
 ```
 
-Open http://localhost:5173. Create a demo account with a password of at least eight characters.
+Open http://localhost:5173, register a demo account, log in and add your first application.
 
 ## API endpoints
 
-| Method | Path | Meaning |
-|---|---|---|
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
 | GET | /api/health | Health check |
-| POST | /api/auth/register | Register |
-| POST | /api/auth/login | Login and receive JWT |
-| GET | /api/jobs | View my jobs |
-| POST | /api/jobs | Add job |
-| PUT | /api/jobs/:id | Update job (company, role and status) |
-| DELETE | /api/jobs/:id | Delete job |
+| POST | /api/auth/register | Register a user |
+| POST | /api/auth/login | Log in and receive JWT |
+| POST | /api/jobs | Add a job |
+| GET | /api/jobs | List the current user's jobs |
+| PUT | /api/jobs/:id | Update a job |
+| DELETE | /api/jobs/:id | Delete a job |
 
-Job APIs require Authorization: Bearer <token>.
+Job endpoints require the header `Authorization: Bearer <token>`.
 
 ## Testing
 
-Test with your own local/demo MongoDB and Postman or UI. Replace Pending with your actual observations, not assumed results.
+The application was manually tested using Postman, MongoDB Atlas and the React frontend.
 
-| Test | Expected | Actual |
-|---|---|---|
-| Register valid account | 201 | Pending |
-| Register duplicate email | 409 | Pending |
-| Missing/invalid email or short password | 400 | Pending |
-| Wrong password | 401 | Pending |
-| Login with correct password | 200, JWT returned | Pending |
-| Create valid job with token | 201, saved in MongoDB | Pending |
-| Blank company/role or invalid status | 400 | Pending |
-| Get jobs without or with invalid token | 401 | Pending |
-| Update a job to Interview | 200, row and counts updated | Pending |
-| Second account cannot see or change first account's job | 200 empty list / 404 | Pending |
-| Delete job | 200, record removed | Pending |
-| Reload, log in again | Saved data persists | Pending |
+| Test | Observed result |
+| --- | --- |
+| Register and log in | Successful |
+| JWT generation | Token returned |
+| Create, view, update and delete jobs | Successful |
+| MongoDB Atlas storage | Records visible in Atlas |
+| Dashboard and application counts | Correct in UI |
+| Missing registration fields | 400 Bad Request |
+| Invalid email | 400 Bad Request |
+| Invalid application status | Rejected by validation |
+| Request without authentication | 401 Unauthorized |
+
+Validation test evidence: [Missing fields](screenshots/test-missing-fields.png) · [Invalid email](screenshots/test-invalid-email.png).
 
 ## Screenshots
 
-Add your own screenshots after you run and test the app (login, dashboard, create/update/delete). Use fictional data and never show API tokens, .env files or credentials.
+The screenshots show the application running locally with demo records.
 
-## Code0 AI development experience
+### Login
 
-Use the employer-required Code0 extension in VS Code. Record 3–5 activities you actually performed and verified. This section is a template and not a claim that these activities have been completed.
+![Login page](screenshots/login.png)
 
-| Task | How Code0 helped | What I checked independently | Result |
-|---|---|---|---|
-| Pending | Pending | Pending | Pending |
-| Pending | Pending | Pending | Pending |
-| Pending | Pending | Pending | Pending |
-| Pending | Pending | Pending | Pending |
+### Application dashboard
+
+![JobTrack dashboard](screenshots/dashboard.png)
+
+### Edit application
+
+![Edit application page](screenshots/edit-application.png)
+
+## AI development experience
+
+I used AI assistance for initial scaffolding, learning and debugging, and the required CodeZero VS Code extension (OpenRouter free provider) to review the implemented project. I verified the workflow through source-code review and manual testing rather than accepting AI output blindly. No CodeZero code edits were needed for the following review tasks.
+
+| Activity | How CodeZero helped | Independent checks and outcome |
+| --- | --- | --- |
+| 1. Application workflow | Traced the React form, API helper, JWT middleware and MongoDB job creation. | Tested job creation in Postman and React, and verified the database records. The JWT is stored in React memory, not localStorage. |
+| 2. Input validation and testing | Reviewed registration and job validation and suggested missing-field, bad-email and unauthorized-request test cases. | Ran the suggested Postman requests and observed the expected 400, 400 and 401 status codes. |
+| 3. Authentication and ownership review | Explained how verified JWTs supply the user ID and how queries restrict jobs to that user. | Reviewed the use of `req.userId` and owner-scoped queries in the backend. A cross-account runtime test is a suggested next security check. |
+
+CodeZero screenshots:
+
+- [Activity 1 prompt](screenshots/code0-activity-1-prompt.png) · [Workflow explanation](screenshots/code0-activity-1.png)
+- [Activity 2: Validation review](screenshots/code0-activity-2.png)
+- [Activity 3: Security review](screenshots/code0-activity-3.png)
 
 ## Known limitations
 
-Local demonstration, no password reset or deployment. The JWT is held in React memory, so refreshing requires logging in again; tokens expire in one hour. Production would need HTTPS, stronger credential policies and additional security testing.
+- This is a local demonstration; deployment is not included.
+- The JWT expires after one hour, and the frontend stores it in memory, so refreshing the page requires login again.
+- Password reset, email verification and advanced filtering are not included.
+- Additional automated tests and cross-account security tests would be useful before production deployment.
+
