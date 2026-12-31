@@ -1,0 +1,32 @@
+import mongoose from "mongoose";
+
+const jobSchema = new mongoose.Schema({
+  company: { 
+    type: String, 
+    required: true, 
+    trim: true, 
+    maxlength: 100
+   },
+
+  role: { 
+    type: String, 
+    required: true, 
+    trim: true, 
+    maxlength: 100
+   },
+
+  status: {
+    type: String,
+    enum: ["Applied", "Assessment", "Interview", "Selected", "Rejected"],
+    default: "Applied"
+  },
+
+  user: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: "User", 
+    required: true 
+  }
+}, 
+{ timestamps: true });
+
+export default mongoose.model("Job", jobSchema);
